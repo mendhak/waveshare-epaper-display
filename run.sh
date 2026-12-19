@@ -49,7 +49,7 @@ if [[ $PRIVACY_ENABLED = 1 ]]; then
     elif [[ $PRIVACY_MODE = "map" ]]; then
         log "Get Map"
         if .venv/bin/python3 scripts/screen_map_get.py; then
-            .venv/bin/python3 scripts/display.py data/cache_tiles/screen_map.png
+            .venv/bin/python3 scripts/display.py data/screen_map.png
         fi
     fi
 else

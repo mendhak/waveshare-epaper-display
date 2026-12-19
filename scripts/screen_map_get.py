@@ -109,8 +109,8 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     aircraft_sorted = sorted(aircraft, key=lambda ac: ac.get("dst", float("inf")))[:5]
     nearby = []
     for ac in aircraft_sorted:
-        callsign = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
-        nearby.append("{} ({} NM)".format(callsign, ac.get("dst", "?")))
+        flight_number = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
+        nearby.append("{} ({} NM)".format(flight_number, ac.get("dst", "?")))
     logging.info("Found {} nearby aircraft. {}".format(len(nearby), ", ".join(nearby)))
     return aircraft_sorted
 
@@ -130,6 +130,8 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
     for ac in flights:
         x, y = latlon_to_screen_position(ac["lat"], ac["lon"], zoom, origin_x, origin_y)
         if not (0 <= x < canvas.width and 0 <= y < canvas.height):
+            flight_number = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
+            logging.info("Flight {} is outside the canvas at ({:.0f}, {:.0f}), skipped".format(flight_number, x, y))
             continue
 
         track = ac.get("track")
@@ -216,6 +218,8 @@ def build_mosaic(main_tile, zoom, offsets):
 
     waveshare_width = int(os.environ.get('WAVESHARE_WIDTH', 800))
     waveshare_height = int(os.environ.get('WAVESHARE_HEIGHT', 480))
+
+    # Centre the crop window in the mosaic, so the main tile is still centred on screen.
     crop_x = ((BLOCK_COLS * 256) - waveshare_width) // 2
     crop_y = ((BLOCK_ROWS * 256) - waveshare_height) // 2
     canvas = mosaic_image.crop((crop_x, crop_y, crop_x + waveshare_width, crop_y + waveshare_height))

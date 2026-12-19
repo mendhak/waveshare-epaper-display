@@ -34,7 +34,7 @@ def get_tile(tile_x, tile_y, zoom):
         logging.info("Tile stale or missing: {} - fetching".format(url))
         try:
             # deliberately sleep a bit, take measure to avoid overloading OSM servers.
-            time.sleep(5)
+            time.sleep(2)
 
             response = requests.get(url, headers=headers)
             response.raise_for_status()
@@ -85,15 +85,16 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     meters_per_pixel = meters_per_pixel_at_equator_at_zoom_zero * cos(radians(float(latitude))) / (2 ** zoom)
     visible_width = waveshare_width * meters_per_pixel
     visible_height = waveshare_height * meters_per_pixel
-    radius = ceil((sqrt((visible_width/2)**2 + (visible_height/2)**2))/1000)  # remember pythagoras? r^2 = w^2 + h^2
-    url = "https://opendata.adsb.fi/api/v3/lat/{}/lon/{}/dist/{}".format(latitude, longitude, radius)
-    logging.debug("Fetching nearby flights: {}".format(url))
+    radius = (sqrt((visible_width/2)**2 + (visible_height/2)**2))/1000  # remember pythagoras? r^2 = w^2 + h^2
+    radius_nautical = ceil(radius / 1.852)
+    url = "https://opendata.adsb.fi/api/v3/lat/{}/lon/{}/dist/{}".format(latitude, longitude, radius_nautical)
+    logging.info("Fetching nearby flights: {}".format(url))
 
     headers = {"User-Agent": "Waveshare/1.0 (+https://github.com/mendhak/waveshare-epaper-display/; contact: osm@mendhak.com)"}
     response = requests.get(url, headers=headers)
     response.raise_for_status()
     payload = response.json()
-    logging.debug("ADS-B API received: {}".format(payload))
+    logging.debug("ADS-B API response: {}".format(payload))
     if payload.get("msg") != "No error":
         logging.warning("adsb.fi returned an error: {}".format(payload.get("msg")))
         return []
@@ -105,7 +106,14 @@ def fetch_nearby_flights(latitude, longitude, zoom):
                 and ac.get("alt_baro") != "ground"
                 and ac.get("seen_pos", 999) <= 60]
 
-    return sorted(aircraft, key=lambda ac: ac.get("dst", float("inf")))[:5]
+    aircraft_sorted = sorted(aircraft, key=lambda ac: ac.get("dst", float("inf")))[:5]
+    nearby = []
+    for ac in aircraft_sorted:
+        callsign = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
+        nearby.append("{} ({} NM)".format(callsign, ac.get("dst", "?")))
+    logging.info("Found {} nearby aircraft: {}".format(len(nearby), ", ".join(nearby)))
+    return aircraft_sorted
+
 
 
 def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
@@ -116,7 +124,7 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
     """
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.load_default()
-    triangle_size = 9
+    triangle_size = 12
     triangle_stubbiness = 0.4  # larger number = stubbier
 
     for ac in flights:

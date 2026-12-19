@@ -111,7 +111,7 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     for ac in aircraft_sorted:
         callsign = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
         nearby.append("{} ({} NM)".format(callsign, ac.get("dst", "?")))
-    logging.info("Found {} nearby aircraft: {}".format(len(nearby), ", ".join(nearby)))
+    logging.info("Found {} nearby aircraft. {}".format(len(nearby), ", ".join(nearby)))
     return aircraft_sorted
 
 

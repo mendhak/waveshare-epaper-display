@@ -101,6 +101,9 @@ mode = "literature"  # options: xkcd, literature, map
 # Zoom level. Low = wider, high = more detail. 13 is good default, street level
 zoom = 13
 
+# OpenStreetMap tile usage policy asks requesters to identify themselves and provide a way to contact them.
+self_identification = "you@example.com"
+
 
 # ---------------------------------------------
 # LOCALIZATION & LOGGING

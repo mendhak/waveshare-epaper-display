@@ -15,6 +15,13 @@ with open("config.toml", "rb") as f:
 configure_locale()
 configure_logging(config.get("locale", {}).get("log_level", "INFO"))
 
+# OSM and the ADS-B provider require requesters to identify themselves.
+# A contact email is required; fail fast here, before any fetching happens.
+self_identification = config.get("privacy", {}).get("map", {}).get("self_identification", "").strip()
+if not self_identification:
+    logging.error("privacy.map.self_identification is not set in config.toml.")
+    sys.exit(1)
+
 
 def get_tile(tile_x, tile_y, zoom):
     """
@@ -22,7 +29,7 @@ def get_tile(tile_x, tile_y, zoom):
     If the tile is stale or missing, downloads it.
     """
     headers = {
-        "User-Agent": "Waveshare/1.0 (+https://github.com/mendhak/waveshare-epaper-display/; contact: osm@mendhak.com)"
+        "User-Agent": "WaveshareEpaperDisplay/1.0 (contact: {})".format(self_identification)
     }
     tile_cache_dir = "data/cache_tiles"
     tile_ttl = 7 * 24 * 60 * 60  # 7 days in seconds
@@ -90,8 +97,7 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     url = "https://opendata.adsb.fi/api/v3/lat/{}/lon/{}/dist/{}".format(latitude, longitude, radius_nautical)
     logging.info("Fetching nearby flights: {}".format(url))
 
-    headers = {"User-Agent": "Waveshare/1.0 (+https://github.com/mendhak/waveshare-epaper-display/; contact: osm@mendhak.com)"}
-    response = requests.get(url, headers=headers)
+    response = requests.get(url)
     response.raise_for_status()
     payload = response.json()
     logging.debug("ADS-B API response: {}".format(payload))

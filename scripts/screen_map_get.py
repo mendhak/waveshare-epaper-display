@@ -5,7 +5,7 @@ import sys
 import tomllib
 import requests
 import time
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.utility import is_stale, configure_locale, configure_logging
 
@@ -63,6 +63,16 @@ def lat_long_to_tile(latitude, longitude, zoom):
     return {"tile_x": x, "tile_y": y, "global_x": px, "global_y": py, "tiles_per_side": n}
 
 
+def stamp_attribution(canvas):
+    text = "© OpenStreetMap contributors"
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
+    except OSError:
+        font = ImageFont.load_default()
+    draw.text((canvas.width, canvas.height), text, fill="black", font=font, anchor="rb") # rb = right bottom
+    return canvas
+
 def build_mosaic(main_tile, zoom, offsets):
     mosaic_width = 256 * 5
     mosaic_height = 256 * 3
@@ -90,6 +100,9 @@ def build_mosaic(main_tile, zoom, offsets):
     crop_x = ((5*256)-waveshare_width) // 2
     crop_y = ((3*256)-waveshare_height) // 2
     canvas = mosaic_image.crop((crop_x, crop_y, crop_x+waveshare_width, crop_y+waveshare_height))
+
+    canvas = stamp_attribution(canvas)
+
     canvas = canvas.convert("L")  # RGB, L (8bit grayscale), 1 (1 bit Floyd Steinberg)
     canvas.save("data/cache_tiles/screen_map.png")
 

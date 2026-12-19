@@ -57,42 +57,44 @@ def lat_long_to_tile(latitude, longitude, zoom):
     return {"tile_x": x, "tile_y": y, "global_x": px, "global_y": py, "tiles_per_side": n}
 
 
+def build_mosaic(main_tile, zoom, offsets):
+    mosaic_width = 256 * 5
+    mosaic_height = 256 * 3
+
+    mosaic_image = Image.new("RGB", (mosaic_width, mosaic_height), "white")
+
+    for dx, dy in offsets:
+        tile_x = main_tile["tile_x"] + dx
+        tile_y = main_tile["tile_y"] + dy
+        if tile_x < 0 or tile_y < 0 or tile_x >= main_tile["tiles_per_side"] or tile_y >= main_tile["tiles_per_side"]:
+            continue
+        tile_file = get_tile(tile_x, tile_y, zoom)
+
+        # Here we figure out where does a tile go, by setting its position in mosaic.
+        # eg, 0,0 the center tile, becomes 2, 1.
+        paste_x = (tile_x - main_tile["tile_x"] + 2) * 256
+        paste_y = (tile_y - main_tile["tile_y"] + 1) * 256
+
+        tile_image = Image.open(tile_file)
+        mosaic_image.paste(tile_image, (paste_x, paste_y))
+
+
+    waveshare_width = 800
+    waveshare_height = 480
+    crop_x = ((5*256)-waveshare_width) // 2
+    crop_y = ((3*256)-waveshare_height) // 2
+    canvas = mosaic_image.crop((crop_x, crop_y, crop_x+waveshare_width, crop_y+waveshare_height))
+    canvas = canvas.convert("L")  # RGB, L (8bit grayscale), 1 (1 bit Floyd Steinberg)
+    canvas.save("data/cache_tiles/mosaic.png")
+
+
+
 # Some test values for now
 latitude  = 51.50805
 longitude = -0.12816
 zoom = 13
 
 main_tile = lat_long_to_tile(latitude, longitude, zoom)
-# This is a grid of 5 x 3 so that I can put the user's location right in the center.
+# This is a grid of 5 x 3 so that I can put the user's tile right in the center.
 offsets = [(-2, -1), (-1, -1), (0, -1), (1, -1), (2, -1), (-2, 0), (-1, 0), (0,0), (1,0), (2,0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2,1)]
-
-
-mosaic_width = 256 * 5
-mosaic_height = 256 * 3
-
-mosaic_image = Image.new("RGB", (mosaic_width, mosaic_height), "white")
-
-for dx, dy in offsets:
-    tile_x = main_tile["tile_x"] + dx
-    tile_y = main_tile["tile_y"] + dy
-    if tile_x < 0 or tile_y < 0 or tile_x >= main_tile["tiles_per_side"] or tile_y >= main_tile["tiles_per_side"]:
-        continue
-    tile_file = get_tile(tile_x, tile_y, zoom)
-
-    # Here we figure out where does a tile go, by setting its position in mosaic.
-    # eg, 0,0 the center tile, becomes 2, 1.
-    paste_x = (tile_x - main_tile["tile_x"] + 2) * 256
-    paste_y = (tile_y - main_tile["tile_y"] + 1) * 256
-
-
-    tile_image = Image.open(tile_file)
-    mosaic_image.paste(tile_image, (paste_x, paste_y))
-
-
-waveshare_width = 800
-waveshare_height = 480
-crop_x = ((5*256)-waveshare_width) // 2
-crop_y = ((3*256)-waveshare_height) // 2
-canvas = mosaic_image.crop((crop_x, crop_y, crop_x+waveshare_width, crop_y+waveshare_height))
-canvas.save("data/cache_tiles/mosaic.png")
-
+build_mosaic(main_tile, zoom, offsets)

@@ -1,13 +1,19 @@
 from math import asinh, floor, tan, radians, pi
 import os
 import logging
+import sys
+import tomllib
 import requests
-from scripts.utility import is_stale, configure_locale, configure_logging
 import time
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scripts.utility import is_stale, configure_locale, configure_logging
+
+with open("config.toml", "rb") as f:
+    config = tomllib.load(f)
 
 configure_locale()
-configure_logging()
+configure_logging(config.get("locale", {}).get("log_level", "INFO"))
 
 
 def get_tile(tile_x, tile_y, zoom):
@@ -79,22 +85,27 @@ def build_mosaic(main_tile, zoom, offsets):
         mosaic_image.paste(tile_image, (paste_x, paste_y))
 
 
-    waveshare_width = 800
-    waveshare_height = 480
+    waveshare_width = int(os.environ.get('WAVESHARE_WIDTH'))
+    waveshare_height = int(os.environ.get('WAVESHARE_HEIGHT'))
     crop_x = ((5*256)-waveshare_width) // 2
     crop_y = ((3*256)-waveshare_height) // 2
     canvas = mosaic_image.crop((crop_x, crop_y, crop_x+waveshare_width, crop_y+waveshare_height))
     canvas = canvas.convert("L")  # RGB, L (8bit grayscale), 1 (1 bit Floyd Steinberg)
-    canvas.save("data/cache_tiles/mosaic.png")
+    canvas.save("data/cache_tiles/screen_map.png")
 
 
 
-# Some test values for now
-latitude  = 51.50805
-longitude = -0.12816
-zoom = 13
+def main():
+    location_lat = config["weather"].get("latitude", "51.5077")
+    location_long = config["weather"].get("longitude", "-0.1277")
+    zoom = config["privacy"].get("map").get("zoom", 13)
 
-main_tile = lat_long_to_tile(latitude, longitude, zoom)
-# This is a grid of 5 x 3 so that I can put the user's tile right in the center.
-offsets = [(-2, -1), (-1, -1), (0, -1), (1, -1), (2, -1), (-2, 0), (-1, 0), (0,0), (1,0), (2,0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2,1)]
-build_mosaic(main_tile, zoom, offsets)
+    main_tile = lat_long_to_tile(location_lat, location_long, zoom)
+    # This is a grid of 5 x 3 so that I can put the user's tile right in the center.
+    offsets = [(-2, -1), (-1, -1), (0, -1), (1, -1), (2, -1), (-2, 0), (-1, 0), (0,0), (1,0), (2,0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2,1)]
+    build_mosaic(main_tile, zoom, offsets)
+
+
+
+if __name__ == "__main__":
+    main()

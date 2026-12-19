@@ -95,7 +95,12 @@ time_zone = "Europe/London"  # Optional, for family calendars that don't support
 enabled = false
 
 # Mode: "xkcd" for XKCD comic, "literature" for literary clock
-mode = "literature"  # options: xkcd, literature
+mode = "literature"  # options: xkcd, literature, map
+
+[privacy.map]
+# Zoom level. Low = wider, high = more detail. 13 is good default, street level
+zoom = 13
+
 
 # ---------------------------------------------
 # LOCALIZATION & LOGGING

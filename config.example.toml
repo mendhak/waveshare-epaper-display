@@ -111,8 +111,8 @@ self_identification = "you@example.com"
 
 # Default is to use the lat long from the weather section
 # But you can override the lat long used for the map here.
-# latitude = 51.4753922
-# longitude = 0.2039558
+# latitude = 51.4976
+# longitude = -0.2211
 
 
 # ---------------------------------------------

@@ -39,7 +39,7 @@ def get_tile(tile_x, tile_y, zoom):
 
     if stadia_api_key:
         source = "stadia"
-        url = "https://tiles.stadiamaps.com/tiles/stamen_toner_blacklite/{}/{}/{}.png".format(zoom, tile_x, tile_y)
+        url = "https://tiles.stadiamaps.com/tiles/stamen_toner/{}/{}/{}.png".format(zoom, tile_x, tile_y)
         headers = {"Authorization": "Stadia-Auth {}".format(stadia_api_key)}
     else:
         source = "osm"

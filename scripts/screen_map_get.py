@@ -273,9 +273,18 @@ def build_mosaic(main_tile, zoom, offsets):
 
 
 def main():
-    location_lat = config.get("weather", {}).get("latitude", 51.5077)
-    location_long = config.get("weather", {}).get("longitude", -0.1278)
-    zoom = config.get("privacy", {}).get("map", {}).get("zoom", 13)
+    map_config = config.get("privacy", {}).get("map", {})
+
+    map_lat = map_config.get("latitude")
+    map_long = map_config.get("longitude")
+
+    if map_lat is not None and map_long is not None:
+        location_lat, location_long = map_lat, map_long
+    else:
+        location_lat = config.get("weather", {}).get("latitude", 51.4707)
+        location_long = config.get("weather", {}).get("longitude", -0.4599)
+
+    zoom = map_config.get("zoom", 12)
 
     main_tile = lat_long_to_tile(location_lat, location_long, zoom)
 

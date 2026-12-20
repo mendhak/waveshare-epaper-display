@@ -143,8 +143,8 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
      Returns canvas object modified.
     """
     draw = ImageDraw.Draw(canvas)
-    font = ImageFont.load_default()
-    triangle_size = 12
+    font = ImageFont.load_default(size=14)
+    triangle_size = 17
     triangle_stubbiness = 0.4  # larger number = stubbier
 
     for ac in flights:
@@ -157,18 +157,27 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
         track = ac.get("track")
         if track is None:
             # If there's no direction just put a dot.
+            # Add a white halo underneath
+            draw.ellipse((x - 5, y - 5, x + 5, y + 5), fill="white")
             draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill="black")
         else:
             # track is degrees clockwise from north; image y grows downward,
             # so the direction vector is (sin, -cos).
             theta = radians(track)
             ux, uy = sin(theta), -cos(theta)
-            triangle_top = (x + triangle_size * ux, y + triangle_size * uy)
-            base_c = (x - triangle_stubbiness * triangle_size * ux, y - triangle_stubbiness * triangle_size * uy) # The base center, slightly behind the x,y.
             perpendicular = (-uy, ux)
-            base_corner_1 = (base_c[0] + triangle_stubbiness * triangle_size * perpendicular[0], base_c[1] + triangle_stubbiness * triangle_size * perpendicular[1])
-            base_corner_2 = (base_c[0] - triangle_stubbiness * triangle_size * perpendicular[0], base_c[1] - triangle_stubbiness * triangle_size * perpendicular[1])
-            draw.polygon([triangle_top, base_corner_1, base_corner_2], fill="black", outline="black", width=2)
+
+            def triangle_points(size):
+                top = (x + size * ux, y + size * uy)
+                base_c = (x - triangle_stubbiness * size * ux, y - triangle_stubbiness * size * uy)
+                corner_1 = (base_c[0] + triangle_stubbiness * size * perpendicular[0], base_c[1] + triangle_stubbiness * size * perpendicular[1])
+                corner_2 = (base_c[0] - triangle_stubbiness * size * perpendicular[0], base_c[1] - triangle_stubbiness * size * perpendicular[1])
+                return [top, corner_1, corner_2]
+
+            # A white "cutout" slightly larger than the triangle
+            halo_width = 4
+            draw.polygon(triangle_points(triangle_size + halo_width), fill="white")
+            draw.polygon(triangle_points(triangle_size), fill="black", outline="black", width=2)
 
         # For the label use flight_number if present, else registration, else nothing.
         flight = (ac.get("flight") or "").strip()

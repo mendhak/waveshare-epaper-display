@@ -111,9 +111,15 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     url = "https://opendata.adsb.fi/api/v3/lat/{}/lon/{}/dist/{}".format(latitude, longitude, radius_nautical)
     logging.info("Fetching nearby flights: {}".format(url))
 
-    response = requests.get(url)
-    response.raise_for_status()
-    payload = response.json()
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        payload = response.json()
+    except Exception as error:
+        # If API not working, return empty list, render map anyway
+        logging.error("ADS-B fetch failed: {} - drawing map without aircraft".format(error))
+        return []
+
     logging.debug("ADS-B API response: {}".format(payload))
     if payload.get("msg") != "No error":
         logging.warning("adsb.fi returned an error: {}".format(payload.get("msg")))

@@ -143,7 +143,10 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
      Returns canvas object modified.
     """
     draw = ImageDraw.Draw(canvas)
-    font = ImageFont.load_default(size=14)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf", 18)
+    except OSError:
+        font = ImageFont.load_default(size=18)
     triangle_size = 17
     triangle_stubbiness = 0.4  # larger number = stubbier
 
@@ -192,9 +195,8 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
             label = None
 
         if label:
-            # add a stroke to keep it readable.
             draw.text((x + triangle_size + 3, y - 8), label, fill="black", font=font,
-                      stroke_width=2, stroke_fill="white")
+                      stroke_width=3, stroke_fill="white")
 
     return canvas
 

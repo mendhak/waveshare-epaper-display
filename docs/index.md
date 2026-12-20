@@ -14,6 +14,10 @@ How to set up a **Raspberry Pi** with a **Waveshare e-Paper 7.5" HAT** so the sc
 
 ![Default Layout](/screenshots/display.png "Example of a dashboard display")
 
-It also has options for privacy mode. 
+It also has options for privacy modes, such as literary clock:
 
 ![Privacy Mode](/screenshots/pvt_literature_irl.png "Example of privacy mode display")
+
+And flight maps:
+
+![Flight Map](/screenshots/pvt_map_flights_irl.jpg "Example of flight map display")

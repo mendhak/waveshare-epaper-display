@@ -1,42 +1,27 @@
 ---
-title: Privacy mode
-description: Hide the dashboard and show an XKCD comic or literature clock instead.
+title: Privacy modes
+description: Hide the dashboard and show a map, an XKCD comic, or a literature clock instead.
 layout: libdoc_page.liquid
 permalink: privacy/index.html
 tags:
     - appearance
 eleventyNavigation:
-    key: Privacy mode
+    key: Privacy modes
     order: 7
 ---
 
-This mode hides away everything and just displays an XKCD comic or a literary quote for the time. I normally use this when I'm away on holiday or someone is visiting.
+This mode hides away everything and just displays one of the following instead:
 
-### Literature mode
+* [Literary clock](/privacy/literature/) - a literary quote for the current time
+* [Flight map](/privacy/map/) - a map of your location, with aircraft flying nearby drawn on top
+* [XKCD comic](/privacy/xkcd/) - a random XKCD comic
 
-This displays a literary quote for the current time, instead of the usual dashboard information.
+I normally use this when I'm away on holiday or someone is visiting.
 
-```toml
-[privacy]
-enabled = true
-mode = "literature"
-```
-
-![Literature](/screenshots/pvt_literature.png)
-
-
-### XKCD mode
-
-This displays a random XKCD comic, instead of the usual dashboard information. The image will often appear a bit stretched as XKCD comics aren't a fixed size.
-
-In `config.toml`, enable privacy mode and select the mode:
+In `config.toml`, enable privacy mode and select which one to show:
 
 ```toml
 [privacy]
 enabled = true
-mode = "xkcd"  # or "literature"
+mode = "literature"  # or "map" or "xkcd"
 ```
-
-![XKCD](/screenshots/pvt_xkcd.png)
-
-

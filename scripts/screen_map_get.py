@@ -22,25 +22,39 @@ if not self_identification:
     logging.error("privacy.map.self_identification is not set in config.toml.")
     sys.exit(1)
 
+# Optional Stadia Maps API key. When set, tiles come from Stadia's Stamen Toner
+# style. If not provided, fall back to the public
+# OSM tile server.
+stadia_api_key = config.get("privacy", {}).get("map", {}).get("api_key", "").strip()
+
 
 def get_tile(tile_x, tile_y, zoom):
     """
-    Returns the local file path of an OSM raster tile.
+    Returns the local file path of a map tile.
     If the tile is stale or missing, downloads it.
+    If Stadia Maps API key configured, then gets Toner style tiles,
+    else gets tiles from the public OSM server.
     """
-    headers = {
-        "User-Agent": "WaveshareEpaperDisplay/1.0 (contact: {})".format(self_identification)
-    }
-    tile_cache_dir = "data/cache_tiles"
     tile_ttl = 7 * 24 * 60 * 60  # 7 days in seconds
-    cache_file = os.path.join(tile_cache_dir, str(zoom), str(tile_x), "{}.png".format(tile_y))
-    url = "https://tile.openstreetmap.org/{}/{}/{}.png".format(zoom, tile_x, tile_y)
+
+    if stadia_api_key:
+        source = "stadia"
+        url = "https://tiles.stadiamaps.com/tiles/stamen_toner/{}/{}/{}.png".format(zoom, tile_x, tile_y)
+        headers = {"Authorization": "Stadia-Auth {}".format(stadia_api_key)}
+    else:
+        source = "osm"
+        url = "https://tile.openstreetmap.org/{}/{}/{}.png".format(zoom, tile_x, tile_y)
+        headers = {
+            "User-Agent": "WaveshareEpaperDisplay/1.0 (contact: {})".format(self_identification)
+        }
+
+    cache_file = os.path.join("data/cache_tiles", source, str(zoom), str(tile_x), "{}.png".format(tile_y))
     logging.debug("Fetching tile from URL: {}".format(url))
 
     if is_stale(cache_file, tile_ttl):
         logging.info("Tile stale or missing: {} - fetching".format(url))
         try:
-            # deliberately sleep a bit, take measure to avoid overloading OSM servers.
+            # deliberately sleep a bit, take measure to avoid overloading tile servers.
             time.sleep(2)
 
             response = requests.get(url, headers=headers)
@@ -187,7 +201,10 @@ def draw_observer(canvas, latitude, longitude, zoom, origin_x, origin_y):
 
 
 def stamp_attribution(canvas):
-    text = "© OpenStreetMap contributors"
+    if stadia_api_key:
+        text = "© Stamen Design, © OpenStreetMap contributors"
+    else:
+        text = "© OpenStreetMap contributors"
     draw = ImageDraw.Draw(canvas)
     # font = get_font(12)
     font = ImageFont.load_default()

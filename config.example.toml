@@ -98,8 +98,8 @@ enabled = false
 mode = "literature"  # options: xkcd, literature, map
 
 [privacy.map]
-# Zoom level. Low = wider, high = more detail. 13 is good default, street level
-zoom = 13
+# Zoom level. Low = wider, high = more detail. 12 is decent default
+zoom = 12
 
 # OpenStreetMap tile usage policy asks requesters to identify themselves and provide a way to contact them.
 self_identification = "you@example.com"
@@ -108,6 +108,11 @@ self_identification = "you@example.com"
 # If provided, uses a high contrast black&white map style.
 # If not provided, uses the OpenStreetMap tiles above.
 # api_key = "your-stadia-api-key"
+
+# Default is to use the lat long from the weather section
+# But you can override the lat long used for the map here.
+# latitude = 51.4707
+# longitude = -0.4599
 
 
 # ---------------------------------------------

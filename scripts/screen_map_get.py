@@ -94,10 +94,10 @@ def latlon_to_screen_position(latitude, longitude, zoom, origin_x, origin_y):
     return world_x - origin_x, world_y - origin_y
 
 
-def fetch_nearby_flights(latitude, longitude, zoom):
+def fetch_nearby_flights(latitude, longitude, zoom, origin_x, origin_y):
     """
     Fetch nearby flights from the ADSB.fi API using the lat, long, zoom level.
-    Returns up to 5 aircraft sorted by nearest first.
+    Returns up to 10 aircraft sorted by nearest first.
     """
     waveshare_width = int(os.environ.get('WAVESHARE_WIDTH', 800))
     waveshare_height = int(os.environ.get('WAVESHARE_HEIGHT', 480))
@@ -112,7 +112,7 @@ def fetch_nearby_flights(latitude, longitude, zoom):
     logging.info("Fetching nearby flights: {}".format(url))
 
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=10)
         response.raise_for_status()
         payload = response.json()
     except Exception as error:
@@ -132,7 +132,16 @@ def fetch_nearby_flights(latitude, longitude, zoom):
                 and ac.get("alt_baro") != "ground"
                 and ac.get("seen_pos", 999) <= 60]
 
-    aircraft_sorted = sorted(aircraft, key=lambda ac: ac.get("dst", float("inf")))[:5]
+    aircraft_within_canvas = []
+
+    for ac in aircraft:
+        ac_x, ac_y = latlon_to_screen_position(ac["lat"], ac["lon"], zoom, origin_x, origin_y)
+        if 0 <= ac_x < waveshare_width and 0 <= ac_y < waveshare_height:
+            aircraft_within_canvas.append(ac)
+        else:
+            logging.info("Flight {} is outside the canvas at ({:.0f}, {:.0f}), skipped".format(ac.get("flight") or ac.get("r") or ac.get("hex") or "?", ac_x, ac_y))
+
+    aircraft_sorted = sorted(aircraft_within_canvas, key=lambda ac: ac.get("dst", float("inf")))[:10]
     nearby = []
     for ac in aircraft_sorted:
         flight_number = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
@@ -158,10 +167,6 @@ def overlay_flights(canvas, flights, zoom, origin_x, origin_y):
 
     for ac in flights:
         x, y = latlon_to_screen_position(ac["lat"], ac["lon"], zoom, origin_x, origin_y)
-        if not (0 <= x < canvas.width and 0 <= y < canvas.height):
-            flight_number = (ac.get("flight") or ac.get("r") or ac.get("hex") or "?").strip()
-            logging.info("Flight {} is outside the canvas at ({:.0f}, {:.0f}), skipped".format(flight_number, x, y))
-            continue
 
         track = ac.get("track")
         if track is None:
@@ -293,7 +298,7 @@ def main():
 
     canvas, origin_x, origin_y = build_mosaic(main_tile, zoom, offsets)
 
-    flights = fetch_nearby_flights(location_lat, location_long, zoom)
+    flights = fetch_nearby_flights(location_lat, location_long, zoom, origin_x, origin_y)
     if flights:
         canvas = overlay_flights(canvas, flights, zoom, origin_x, origin_y)
 

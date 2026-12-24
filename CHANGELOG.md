@@ -1,3 +1,6 @@
+## 2026-12-24
+* Add a new privacy mode: maps with flight overlay
+
 ## 2026-06-21
 * Moved from env.sh to config.toml for configuration, as it was growing too large. It's a breaking change. A helper script, utils/migrate_env_to_toml.py is provided.
 * Folders restructured for better organization, root project was getting very messy. 

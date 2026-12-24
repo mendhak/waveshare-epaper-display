@@ -28,7 +28,7 @@ Once it's running you can tweak the [appearance](https://code.mendhak.com/wavesh
 
 ## Photos
 
-![Default Layout](screenshots/display.png)![Private Mode](screenshots/pvt_literature_irl.png)  
+![Default Layout](screenshots/display.png)![Private Mode](screenshots/pvt_literature_irl.png)![Maps with Flight Overlay](screenshots/pvt_map_flights_irl.jpg)
 
 ## License
 

@@ -40,11 +40,16 @@ if [[ $PRIVACY_ENABLED = 1 ]]; then
         if .venv/bin/python3 scripts/screen_xkcd_get.py; then
             .venv/bin/python3 scripts/display.py data/xkcd-comic-strip.png
         fi
-    else
+    elif [[ $PRIVACY_MODE = "literature" ]]; then
         log "Get Literature Clock"
         if .venv/bin/python3 scripts/screen_literature_clock_get.py; then
             .venv/bin/cairosvg -u -o data/screen_literature_clock.png -f png --dpi 300 --output-width $WAVESHARE_WIDTH --output-height $WAVESHARE_HEIGHT data/screen_literature_clock.svg
             .venv/bin/python3 scripts/display.py data/screen_literature_clock.png
+        fi
+    elif [[ $PRIVACY_MODE = "map" ]]; then
+        log "Get Map"
+        if .venv/bin/python3 scripts/screen_map_get.py; then
+            .venv/bin/python3 scripts/display.py data/screen_map.png
         fi
     fi
 else
